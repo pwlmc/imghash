@@ -50,19 +50,31 @@ const BINARY_TO_HEX_LOOKUP = {
   1111: "f",
 } as const;
 
+export type Format = "hex" | "binary";
+const DEFAULT_FORMAT: Format = "hex";
+const DEFAULT_BITS = 8;
+
+export type HashFileOptions = {
+  bits?: number;
+  format?: Format;
+};
+
 export async function hashFile(
   filepath: string | Buffer,
-  bits?: number | null,
-  format?: string,
+  options?: HashFileOptions,
 ) {
-  format = format || "hex";
+  const { format = DEFAULT_FORMAT, bits = DEFAULT_BITS } = options || {};
+
   if (format !== "hex" && format !== "binary") {
-    throw new Error(`Unsupported format: ${format}`);
+    throw new Error(
+      `Unsupported format: ${format}. Supported formats are: "hex" or "binary"`,
+    );
   }
 
-  bits = bits || 8;
-  if (bits % 4 !== 0) {
-    throw new Error(`Invalid bit-length: ${bits}`);
+  if (!Number.isInteger(bits) || bits <= 0 || bits % 4 !== 0) {
+    throw new Error(
+      `Invalid bit-length: ${bits}. The number of bits must be a positive multiple of 4.`,
+    );
   }
 
   const fileData: Buffer = await new Promise((resolve, reject) => {

@@ -17,9 +17,11 @@ const hash1 = await hashFile("./path/to/file");
 console.log(hash1); // "f884c4d8d1193c07"
 
 // Use a 4-bit hash grid and return the result as binary
-const hash2 = await hashFile("./path/to/file", 4, "binary");
+const hash2 = await hashFile("./path/to/file", { bits: 4, format: "binary" });
 console.log(hash2); // "1000100010000010"
 ```
+
+> **Note:** Adjust `bits` to your needs. A small value can increase false positives (different images getting similar hashes). Hashes created with different `bits` values cannot be compared, and the similarity threshold should be tuned for the value you choose.
 
 ### Finding similar images
 

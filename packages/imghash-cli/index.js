@@ -29,4 +29,6 @@ const argv = yargs(process.argv)
   })
   .parse(hideBin(process.argv));
 
-hashFile(argv.filePath, argv.bits, argv.format).then(console.log);
+hashFile(argv.filePath, { bits: argv.bits, format: argv.format }).then(
+  console.log,
+);

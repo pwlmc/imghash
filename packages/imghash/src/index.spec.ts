@@ -43,12 +43,12 @@ describe("imghash", () => {
     });
 
     it("should support binary output", async () => {
-      const h1 = hashFile(`${__dirname}/../../../assets/absolut1`, null, "hex");
-      const h2 = hashFile(
-        `${__dirname}/../../../assets/absolut1`,
-        null,
-        "binary",
-      );
+      const h1 = await hashFile(`${__dirname}/../../../assets/absolut1`, {
+        format: "hex",
+      });
+      const h2 = await hashFile(`${__dirname}/../../../assets/absolut1`, {
+        format: "binary",
+      });
       expect(h1).not.toBe(h2);
     });
 
@@ -60,11 +60,10 @@ describe("imghash", () => {
      * see: https://github.com/commonsmachinery/blockhash-js/issues/7
      */
     it("should hash palette based pngs correctly", async () => {
-      const h1 = await hashFile(
-        `${__dirname}/../../../assets/Arius.png`,
-        16,
-        "hex",
-      );
+      const h1 = await hashFile(`${__dirname}/../../../assets/Arius.png`, {
+        bits: 16,
+        format: "hex",
+      });
       const h2 =
         "0ff91ff10ff1008300018fd986d79ddf9e058fc30fc30fc3dfc3c3c30b831783";
       expect(h1).toBe(h2);
@@ -80,11 +79,11 @@ describe("imghash", () => {
     it("should not throw longjmp error", async () => {
       const h1 = await hashFile(
         `${__dirname}/../../../assets/longjmperror.jpg`,
-        8,
+        { bits: 8 },
       );
       const h2 = await hashFile(
         `${__dirname}/../../../assets/longjmperror.jpg`,
-        16,
+        { bits: 16 },
       );
       expect(h1).toHaveLength(16);
       expect(h2).toHaveLength(64);
@@ -92,20 +91,28 @@ describe("imghash", () => {
 
     it("should support validate output format", () => {
       return expect(
-        hashFile(`${__dirname}/../../../assets/absolut1`, null, "foo"),
-      ).rejects.toEqual(new Error("Unsupported format: foo"));
+        // @ts-expect-error invalid format must still throw at runtime
+        hashFile(`${__dirname}/../../../assets/absolut1`, { format: "foo" }),
+      ).rejects.toThrow(/Unsupported format: foo/);
     });
 
     it("should support variable bits length", async () => {
-      const h1 = await hashFile(`${__dirname}/../../../assets/absolut1`, 8);
-      const h2 = await hashFile(`${__dirname}/../../../assets/absolut1`, 16);
+      const h1 = await hashFile(`${__dirname}/../../../assets/absolut1`, {
+        bits: 8,
+      });
+      const h2 = await hashFile(`${__dirname}/../../../assets/absolut1`, {
+        bits: 16,
+      });
       expect(h1.length * 4).toBe(h2.length);
     });
 
-    it("should validate bit lengths", () =>
-      expect(
-        hashFile(`${__dirname}/../../../assets/absolut1`, 10),
-      ).rejects.toEqual(new Error("Invalid bit-length: 10")));
+    it.each([10, 0, -4, 4.5, Number.NaN])(
+      "should validate bit length %s",
+      (bits) =>
+        expect(
+          hashFile(`${__dirname}/../../../assets/absolut1`, { bits }),
+        ).rejects.toThrow(/Invalid bit-length/),
+    );
 
     it("should accept Buffer input", async () => {
       const buffer = fs.readFileSync(`${__dirname}/../../../assets/absolut1`);

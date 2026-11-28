@@ -16,10 +16,12 @@ import { hashFile } from "imghash";
 const hash1 = await hashFile("./path/to/file");
 console.log(hash1); // "f884c4d8d1193c07"
 
-// Custom hex length and result in binary
-const hash2 = await hashFile("./path/to/file", 4, "binary");
+// Custom number of bits and result in binary
+const hash2 = await hashFile("./path/to/file", { bits: 4, format: "binary" });
 console.log(hash2); // "1000100010000010"
 ```
+
+> **Note:** Adjust `bits` to your needs. A small value can increase false positives (different images getting similar hashes). Hashes created with different `bits` values cannot be compared, and the similarity threshold should be tuned for the value you choose.
 
 ## Finding similar images
 
@@ -45,27 +47,29 @@ if (distance <= 12) {
 
 ## API Reference
 
-| Method                               | Description                                       |
-| ------------------------------------ | ------------------------------------------------- |
-| `hashFile(filepath, bits?, format?)` | Calculate an image perceptual hash.               |
-| `hashRaw(data, bits)`                | Calculate a hash from already-decoded image data. |
-| `hexToBinary(value)`                 | Convert a hexadecimal hash to binary.             |
-| `binaryToHex(value)`                 | Convert a binary hash to hexadecimal.             |
+| Method                          | Description                                       |
+| ------------------------------- | ------------------------------------------------- |
+| `hashFile(filepath, options?)`  | Calculate an image perceptual hash.               |
+| `hashRaw(data, bits)`           | Calculate a hash from already-decoded image data. |
+| `hexToBinary(value)`            | Convert a hexadecimal hash to binary.             |
+| `binaryToHex(value)`            | Convert a binary hash to hexadecimal.             |
 
-#### `hashFile(filepath, bits?, format?)`
+#### `hashFile(filepath, options?)`
 
 Calculates a perceptual hash for an image.
 
 ```js
 import { hashFile } from "imghash";
-const hash = await hashFile("./image.png", 8, "hex");
+const hash = await hashFile("./image.png", { bits: 8, format: "hex" });
 ```
 
-| Parameter  | Type                | Default | Description                               |
-| ---------- | ------------------- | ------- | ----------------------------------------- |
-| `filepath` | `string \| Buffer`  | —       | Image path or image data.                 |
-| `bits`     | `number`            | `8`     | Hash grid size. Must be divisible by `4`. |
-| `format`   | `"hex" \| "binary"` | `"hex"` | Returned hash encoding.                   |
+| Parameter        | Type                | Default | Description                                                        |
+| ---------------- | ------------------- | ------- | ------------------------------------------------------------------ |
+| `filepath`       | `string \| Buffer`  | —       | Image path or image data.                                          |
+| `options.bits`   | `number`            | `8`     | Hash grid size. Must be a positive multiple of `4`. Too small → false positives. |
+| `options.format` | `"hex" \| "binary"` | `"hex"` | Returned hash encoding.                                            |
+
+Rejects with an error if `format` is not `"hex"` or `"binary"`, or if `bits` is not a positive multiple of `4`.
 
 Returns: `Promise<string>`.
 
