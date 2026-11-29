@@ -1,4 +1,4 @@
-# imghash ![Version](https://img.shields.io/npm/v/imghash) ![License](https://img.shields.io/npm/l/imghash)
+# imghash ![NPM Version](https://img.shields.io/npm/v/imghash) ![NPM Downloads](https://img.shields.io/npm/dm/imghash) ![NPM License](https://img.shields.io/npm/l/imghash)
 
 Perceptual image hashing for Node.js
 

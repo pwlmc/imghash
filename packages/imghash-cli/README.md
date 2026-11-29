@@ -1,11 +1,11 @@
-# imghash-cli ![Version](https://img.shields.io/npm/v/imghash-cli) ![License](https://img.shields.io/npm/l/imghash-cli)
+# imghash-cli ![NPM Version](https://img.shields.io/npm/v/imghash-cli) ![NPM License](https://img.shields.io/npm/l/imghash-cli)
 
-Command-line interface for [imghash](https://github.com/pwlmaciejewski/imghash).
+Command-line interface for [imghash](https://github.com/pwlmc/imghash).
 
 ## Installation
 
 ```sh
-npm i -g imghash-cli 
+npm i -g imghash-cli
 ```
 
 ## Usage

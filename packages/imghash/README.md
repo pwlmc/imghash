@@ -1,4 +1,4 @@
-# imghash ![Version](https://img.shields.io/npm/v/imghash) ![License](https://img.shields.io/npm/l/imghash)
+# imghash ![NPM Version](https://img.shields.io/npm/v/imghash) ![NPM Downloads](https://img.shields.io/npm/dm/imghash) ![NPM License](https://img.shields.io/npm/l/imghash)
 
 Perceptual image hashing for Node.js
 
@@ -47,12 +47,12 @@ if (distance <= 12) {
 
 ## API Reference
 
-| Method                          | Description                                       |
-| ------------------------------- | ------------------------------------------------- |
-| `hashFile(filepath, options?)`  | Calculate an image perceptual hash.               |
-| `hashRaw(data, bits)`           | Calculate a hash from already-decoded image data. |
-| `hexToBinary(value)`            | Convert a hexadecimal hash to binary.             |
-| `binaryToHex(value)`            | Convert a binary hash to hexadecimal.             |
+| Method                         | Description                                       |
+| ------------------------------ | ------------------------------------------------- |
+| `hashFile(filepath, options?)` | Calculate an image perceptual hash.               |
+| `hashRaw(data, bits)`          | Calculate a hash from already-decoded image data. |
+| `hexToBinary(value)`           | Convert a hexadecimal hash to binary.             |
+| `binaryToHex(value)`           | Convert a binary hash to hexadecimal.             |
 
 #### `hashFile(filepath, options?)`
 
@@ -63,11 +63,11 @@ import { hashFile } from "imghash";
 const hash = await hashFile("./image.png", { bits: 8, format: "hex" });
 ```
 
-| Parameter        | Type                | Default | Description                                                        |
-| ---------------- | ------------------- | ------- | ------------------------------------------------------------------ |
-| `filepath`       | `string \| Buffer`  | —       | Image path or image data.                                          |
+| Parameter        | Type                | Default | Description                                                                      |
+| ---------------- | ------------------- | ------- | -------------------------------------------------------------------------------- |
+| `filepath`       | `string \| Buffer`  | —       | Image path or image data.                                                        |
 | `options.bits`   | `number`            | `8`     | Hash grid size. Must be a positive multiple of `4`. Too small → false positives. |
-| `options.format` | `"hex" \| "binary"` | `"hex"` | Returned hash encoding.                                            |
+| `options.format` | `"hex" \| "binary"` | `"hex"` | Returned hash encoding.                                                          |
 
 Rejects with an error if `format` is not `"hex"` or `"binary"`, or if `bits` is not a positive multiple of `4`.
 
