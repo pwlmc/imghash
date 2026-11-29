@@ -4,6 +4,16 @@
 
 TBA
 
+## v2.0.0 (2026-11-28)
+
+### Breaking changes
+
+- **Breaking:** Require Node.js 22 or newer.
+- **Breaking:** Convert the package to ESM-only. CommonJS `require()` is no longer supported; the published runtime entry is `dist/index.mjs` and the TypeScript declarations are `dist/index.d.mts`.
+- **Breaking:** Replace the default `hash()` API with the named `hashFile()` export. The public API is now `hashFile`, `hashRaw`, `hexToBinary`, and `binaryToHex`.
+- **Breaking:** `hashFile()` now takes an options object: `hashFile(path, { bits, format })` replaces `hashFile(path, bits, format)`. `format` is typed as `"hex" | "binary"` and `bits` must be a positive multiple of 4.
+- **Breaking:** The `bits` and `format` fields default only when omitted or `undefined`. Previously falsy values fell back to the defaults (`bits: null` or `0` meant `8`, `format: null` or `""` meant `"hex"`); they are now rejected.
+
 ## v1.1.5 (2026-10-14)
 
 - Bump vitest to v5

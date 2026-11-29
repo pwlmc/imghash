@@ -50,19 +50,31 @@ const BINARY_TO_HEX_LOOKUP = {
   1111: "f",
 } as const;
 
-async function hash(
+export type Format = "hex" | "binary";
+const DEFAULT_FORMAT: Format = "hex";
+const DEFAULT_BITS = 8;
+
+export type HashFileOptions = {
+  bits?: number;
+  format?: Format;
+};
+
+export async function hashFile(
   filepath: string | Buffer,
-  bits?: number | null,
-  format?: string,
+  options?: HashFileOptions,
 ) {
-  format = format || "hex";
+  const { format = DEFAULT_FORMAT, bits = DEFAULT_BITS } = options || {};
+
   if (format !== "hex" && format !== "binary") {
-    throw new Error(`Unsupported format: ${format}`);
+    throw new Error(
+      `Unsupported format: ${format}. Supported formats are: "hex" or "binary"`,
+    );
   }
 
-  bits = bits || 8;
-  if (bits % 4 !== 0) {
-    throw new Error(`Invalid bit-length: ${bits}`);
+  if (!Number.isInteger(bits) || bits <= 0 || bits % 4 !== 0) {
+    throw new Error(
+      `Invalid bit-length: ${bits}. The number of bits must be a positive multiple of 4.`,
+    );
   }
 
   const fileData: Buffer = await new Promise((resolve, reject) => {
@@ -97,11 +109,11 @@ async function hash(
   return hexHash;
 }
 
-function hashRaw(data: ImageData, bits: number) {
+export function hashRaw(data: ImageData, bits: number) {
   return blockhash.bmvbhash(data, bits);
 }
 
-function hexToBinary(s: string): string {
+export function hexToBinary(s: string): string {
   let ret = "";
   for (let i = 0; i < s.length; i++) {
     if (Object.hasOwn(HEX_BINARY_LOOKUP, s[i]!)) {
@@ -111,7 +123,7 @@ function hexToBinary(s: string): string {
   return ret;
 }
 
-function binaryToHex(s: string): string {
+export function binaryToHex(s: string): string {
   let ret = "";
   for (let i = 0; i < s.length; i += 4) {
     const chunk = s.slice(i, i + 4);
@@ -121,13 +133,3 @@ function binaryToHex(s: string): string {
   }
   return ret;
 }
-
-const api = {
-  hash,
-  hashRaw,
-  hexToBinary,
-  binaryToHex,
-};
-
-// @ts-expect-error: we don't want to introduce backward incompatible changes yet
-export = api;
