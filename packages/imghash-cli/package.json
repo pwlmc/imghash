@@ -10,7 +10,7 @@
   "author": "Paweł Maciejewski <1276139+pwlmaciejewski@users.noreply.github.com>",
   "license": "MIT",
   "devDependencies": {
-    "oxlint": "^1.90.0"
+    "oxlint": "^1.95.0"
   },
   "scripts": {
     "lint": "oxlint",
