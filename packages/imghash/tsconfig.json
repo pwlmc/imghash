@@ -5,6 +5,7 @@
     "moduleResolution": "bundler",
     "strict": true,
     "lib": ["es2022"],
+    "types": ["node"],
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "declaration": true,

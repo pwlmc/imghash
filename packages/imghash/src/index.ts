@@ -93,7 +93,7 @@ export async function hashFile(
     const image = await imageFromBuffer(fileData);
     imageData = getImageData(image);
   } catch (error) {
-    if (imageType(fileData)?.mime === "image/jpeg") {
+    if ((await imageType(fileData))?.mime === "image/jpeg") {
       imageData = jpeg.decode(fileData, {
         maxMemoryUsageInMB: JPEG_MAX_MEMORY_USAGE_MB,
       });
