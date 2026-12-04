@@ -1,9 +1,11 @@
-import fs from "node:fs";
+import { readFile } from "node:fs/promises";
 import { getImageData, imageFromBuffer } from "@canvas/image";
 import blockhash, { type ImageData } from "blockhash-core";
 import imageType from "image-type";
 import jpeg from "jpeg-js";
+import { TaskEither, taskLeft, taskRight } from "ok-fp";
 
+const JPEG_MIME_TYPE = "image/jpeg";
 const JPEG_MAX_MEMORY_USAGE_MB = 1024;
 
 const HEX_BINARY_LOOKUP = {
@@ -77,36 +79,57 @@ export async function hashFile(
     );
   }
 
-  const fileData: Buffer = await new Promise((resolve, reject) => {
-    if (Buffer.isBuffer(filepath)) {
-      return resolve(filepath);
-    }
+  const result = await readFileData(filepath)
+    .flatMap(decodeImage)
+    .map((imageData) => {
+      const hexHash = hashRaw(imageData, bits);
+      if (format === "binary") {
+        return hexToBinary(hexHash);
+      }
+      return hexHash;
+    })
+    .run();
 
-    fs.readFile(filepath, (err, content) => {
-      if (err) return reject(err);
-      resolve(content);
-    });
-  });
-
-  let imageData: ImageData | undefined;
-  try {
-    const image = await imageFromBuffer(fileData);
-    imageData = getImageData(image);
-  } catch (error) {
-    if ((await imageType(fileData))?.mime === "image/jpeg") {
-      imageData = jpeg.decode(fileData, {
-        maxMemoryUsageInMB: JPEG_MAX_MEMORY_USAGE_MB,
-      });
-    } else {
+  return result.match(
+    (error) => {
       throw error;
-    }
-  }
+    },
+    (hash) => hash,
+  );
+}
 
-  const hexHash = hashRaw(imageData!, bits);
-  if (format === "binary") {
-    return hexToBinary(hexHash);
-  }
-  return hexHash;
+function readFileData(filepath: string | Buffer): TaskEither<unknown, Buffer> {
+  return Buffer.isBuffer(filepath)
+    ? taskRight(filepath)
+    : TaskEither.fromPromise<Buffer>(() => readFile(filepath));
+}
+
+function decodeImage(fileData: Buffer): TaskEither<unknown, ImageData> {
+  return TaskEither.fromPromise(
+    async (): Promise<ImageData | undefined> =>
+      getImageData(await imageFromBuffer(fileData)),
+  )
+    .filterOrElse(
+      (data): data is ImageData => Boolean(data),
+      () => new Error("Empty image"),
+    )
+    .orElse((primaryError) => tryDecodeJpeg(fileData, primaryError));
+}
+
+function tryDecodeJpeg(
+  fileData: Buffer,
+  primaryError: unknown,
+): TaskEither<unknown, ImageData> {
+  return TaskEither.fromPromise(() => imageType(fileData)).flatMap((type) =>
+    type?.mime === JPEG_MIME_TYPE
+      ? TaskEither.fromPromise(
+          async (): Promise<ImageData> =>
+            jpeg.decode(fileData, {
+              maxMemoryUsageInMB: JPEG_MAX_MEMORY_USAGE_MB,
+            }),
+        )
+      : taskLeft<unknown, ImageData>(primaryError),
+  );
 }
 
 export function hashRaw(data: ImageData, bits: number) {

@@ -1,7 +1,14 @@
 import fs from "node:fs";
+import type * as CanvasImage from "@canvas/image";
+import { getImageData } from "@canvas/image";
 import leven from "leven";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { binaryToHex, hashFile, hexToBinary } from "./index";
+
+vi.mock("@canvas/image", async (importOriginal) => {
+  const actual = await importOriginal<typeof CanvasImage>();
+  return { ...actual, getImageData: vi.fn(actual.getImageData) };
+});
 
 describe("imghash", () => {
   describe("hashFile", () => {
@@ -118,6 +125,79 @@ describe("imghash", () => {
       const buffer = fs.readFileSync(`${__dirname}/../../../assets/absolut1`);
       const hash = await hashFile(buffer);
       expect(hash).not.toBeNull();
+    });
+
+    describe("decode failures", () => {
+      it("should reject with the decoder Error for a non-image buffer", async () => {
+        const error = await hashFile(Buffer.from("not an image")).catch(
+          (e: unknown) => e,
+        );
+        expect(error).toBeInstanceOf(Error);
+        expect((error as Error).message).toBe("Unknown file format");
+      });
+
+      it("should reject with the decoder Error for an empty buffer", async () => {
+        const error = await hashFile(Buffer.alloc(0)).catch((e: unknown) => e);
+        expect(error).toBeInstanceOf(Error);
+        expect((error as Error).message).toBe("Unknown file format");
+      });
+
+      it("should reject with the JPEG decoder Error for a truncated jpeg", async () => {
+        const truncated = fs
+          .readFileSync(`${__dirname}/../../../assets/absolut1`)
+          .subarray(0, 300);
+        const error = await hashFile(truncated).catch((e: unknown) => e);
+        expect(error).toBeInstanceOf(Error);
+        // jpeg-js reports "unknown JPEG marker"; the primary decoder says
+        // "Not implemented", so this fails if the fallback is skipped.
+        expect((error as Error).message).toMatch(/JPEG marker/);
+      });
+
+      it("should reject with the fs Error for a missing file", async () => {
+        const error = await hashFile(
+          `${__dirname}/../../../assets/does-not-exist`,
+        ).catch((e: unknown) => e);
+        expect(error).toBeInstanceOf(Error);
+        expect((error as NodeJS.ErrnoException).code).toBe("ENOENT");
+      });
+
+      it.each([
+        ["png", "castle1.png", 200],
+        ["bmp", "castle1.bmp", 40],
+      ])(
+        "should reject with the decoder Error for a truncated %s",
+        async (_type, file, length) => {
+          const truncated = fs
+            .readFileSync(`${__dirname}/../../../assets/${file}`)
+            .subarray(0, length);
+          const error = await hashFile(truncated).catch((e: unknown) => e);
+          expect(error).toBeInstanceOf(Error);
+          expect((error as Error).message).toMatch(
+            /Failed to decode (png|bmp) image/,
+          );
+        },
+      );
+
+      describe("when the image decoder returns no image data", () => {
+        afterEach(() => {
+          vi.mocked(getImageData).mockReset();
+        });
+
+        it("should fall back to the jpeg decoder for a jpeg", async () => {
+          vi.mocked(getImageData).mockReturnValueOnce(undefined);
+          const hash = await hashFile(`${__dirname}/../../../assets/absolut1`);
+          expect(hash).toMatch(/^[0-9a-f]{16}$/);
+        });
+
+        it("should reject with an Error for a non-jpeg image", async () => {
+          vi.mocked(getImageData).mockReturnValueOnce(undefined);
+          const error = await hashFile(
+            `${__dirname}/../../../assets/castle1.png`,
+          ).catch((e: unknown) => e);
+          expect(error).toBeInstanceOf(Error);
+          expect((error as Error).message).toBe("Empty image");
+        });
+      });
     });
   });
 
