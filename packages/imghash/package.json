@@ -1,6 +1,6 @@
 {
   "name": "imghash",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Image perceptual hash calculation for node",
   "scripts": {
     "lint": "oxlint src",

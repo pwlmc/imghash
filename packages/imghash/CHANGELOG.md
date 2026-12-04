@@ -4,6 +4,13 @@
 
 TBA
 
+## v2.0.1 (2026-12-04)
+
+- Rewrite `hashFile()` internally with `TaskEither` from `ok-fp` (new runtime dependency). Public API and rejection errors are unchanged.
+- Fix a crash when the image decoder returns no image data: JPEG files now fall back to `jpeg-js`, other formats reject with `Error("Empty image")` instead of a `TypeError`.
+- Update `image-type` to v6.
+- Bump dev dependencies (`vitest`, `oxlint`, `leven`).
+
 ## v2.0.0 (2026-11-28)
 
 ### Breaking changes
