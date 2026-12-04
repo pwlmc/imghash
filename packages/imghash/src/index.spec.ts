@@ -148,6 +148,9 @@ describe("imghash", () => {
           .subarray(0, 300);
         const error = await hashFile(truncated).catch((e: unknown) => e);
         expect(error).toBeInstanceOf(Error);
+        // jpeg-js reports "unknown JPEG marker"; the primary decoder says
+        // "Not implemented", so this fails if the fallback is skipped.
+        expect((error as Error).message).toMatch(/JPEG marker/);
       });
 
       it("should reject with the fs Error for a missing file", async () => {
